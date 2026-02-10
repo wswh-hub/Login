@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>个人打卡 · 注册</title>
+    <style>
+
+        body { padding: 20px;
+        font-family: Arial;
+        max-width: 600px;
+        margin: 0 auto;
+        }
+        .form-section {
+            margin: 25px 0;
+            padding: 25px;
+            border: 1px solid #007bff;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+        .form-section form{
+        text-align:center;
+        }
+        h2 { color: #333; margin-bottom: 15px; }
+        h3 { color: #007bff; margin-bottom: 15px; }
+        input {
+            width: 95%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        input:focus { outline: none; border-color: #007bff; }
+        button {
+            padding: 12px 30px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        button:hover { background: #0056b3; }
+
+        /* Toast通知样式 - 调大尺寸 */
+        .toast {
+            position: fixed;
+            top: 40px;  /* 距离顶部40px */
+            left: 50%;  /* 水平居中 */
+            transform: translateX(-50%) translateY(-20px); /* 水平居中并初始位置在上方 */
+            padding: 20px 40px;  /* 增大内边距 */
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            border-radius: 12px;  /* 增大圆角 */
+            font-size: 18px;  /* 增大字体 */
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+            max-width: 600px;  /* 增大最大宽度 */
+            min-width: 300px;  /* 设置最小宽度 */
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);  /* 增大阴影 */
+            font-weight: 600;  /* 字体加粗 */
+            line-height: 1.5;
+            letter-spacing: 0.5px;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0); /* 居中并显示在正确位置 */
+        }
+        .toast.success {
+            background: rgba(40, 167, 69, 0.95);
+        }
+        .toast.info {
+            background: rgba(0, 123, 255, 0.95);
+        }
+        .toast.warning {
+            background: rgba(255, 193, 7, 0.95);
+            color: #333;
+        }
+        .toast.error {
+            background: rgba(220, 53, 69, 0.95);
+        }
+    </style>
+</head>
+<body>
+<h1 style="text-align: center;font-size:70px;">新 用 户 注 册</h1>
+
+
+<div class="form-section">
+    <h2>1.发送验证码</h2>
+    <form action="http://localhost:8080/api/sendCode" method="POST" target="resultFrame">
+        <label><strong>QQ邮箱</strong></label>
+        <input type="email" name="email"  required placeholder="请输入创建账号的QQ邮箱">
+        <br>
+        <button type="submit">发送验证码</button>
+    </form>
+</div>
+
+<div class="form-section">
+    <h2>2. 注册账号</h2>
+    <form action="http://localhost:8080/api/register" method="POST" target="resultFrame">
+        <label><strong>用户名：</strong></label>
+        <input type="text" name="username" required placeholder="请创建用户名">
+
+        <label><strong>密码：</strong></label>
+        <input type="password" name="password" required placeholder="请创建密码">
+
+        <label><strong>邮箱：</strong></label>
+        <input type="email" name="email" required placeholder="QQ邮箱">
+
+        <label><strong>验证码：</strong></label>
+        <input type="text" name="code" required placeholder="请输入收到的验证码">
+
+        <br>
+        <button type="submit">注册账号</button>
+    </form>
+</div>
+
+
+<div class="returnlogin" style="text-align:center;">
+    <button onclick="window.location.href='login.html'">返回登录</button>
+</div>
+
+<script>
+    function showToast(message, type = 'info', duration = 3000) {
+        const existingToast = document.querySelector('.toast');
+        if (existingToast) {
+            existingToast.remove();
+        }
+
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+
+        // 显示toast
+        setTimeout(() => {
+            toast.classList.add('show');
+        }, 10);
+
+        // 自动隐藏
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.remove();
+                }
+            }, 300);
+        }, duration);
+    }
+
+    // 监听表单提交
+    document.addEventListener('DOMContentLoaded', function() {
+        const forms = document.querySelectorAll('form');
+
+        forms.forEach(form => {
+            form.addEventListener('submit', function() {
+                // 根据表单类型显示不同的提示
+                let message = '';
+                if (form.action.includes('sendCode')) {
+                    message = '📨 正在发送验证码...';
+                } else if (form.action.includes('register')) {
+                    message = '📝 正在注册账号...';
+                } else if (form.action.includes('login')) {
+                    message = '🔑 正在登录...';
+                } else {
+                    message = '⏳ 正在处理请求...';
+                }
+
+                showToast(message, 'info');
+            });
+        });
+
+        // 监听iframe加载完成
+        const iframe = document.querySelector('iframe[name="resultFrame"]');
+        iframe.onload = function() {
+            try {
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const result = iframeDoc.body.innerText;
+
+                if (result && result.trim()) {
+                    // 显示操作结果
+                    const message = result.trim().substring(0, 100);
+                    showToast('✅ ' + message, 'success');
+                } else {
+                    showToast('✅ 操作完成', 'success');
+                }
+            } catch (e) {
+                // 跨域限制，显示通用成功消息
+                showToast('✅ 操作提交成功！', 'success');
+            }
+        };
+    });
+</script>
+</body>
+</html>

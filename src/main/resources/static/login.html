@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户登录 - 个人打卡</title>
+  <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Arial', sans-serif;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 400px;
+        padding: 20px;
+    }
+
+    .login-card {
+        background: white;
+        border-radius: 15px;
+        padding: 40px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        text-align: center;
+    }
+
+    .logo {
+        margin-bottom: 30px;
+    }
+
+    .logo h1 {
+        color: #333;
+        font-size: 28px;
+        margin-bottom: 5px;
+    }
+
+    .logo p {
+        color: #666;
+        font-size: 14px;
+    }
+
+    .input-group {
+        margin-bottom: 20px;
+        text-align: left;
+    }
+
+    .input-group label {
+        display: block;
+        margin-bottom: 5px;
+        color: #555;
+        font-weight: 500;
+    }
+
+    .input-group input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e1e5eb;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+    }
+
+    .input-group input:focus {
+        outline: none;
+        border-color: #4a6cf7;
+    }
+
+    .login-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #4a6cf7 0%, #3b56d4 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        margin-top: 10px;
+    }
+
+    .login-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(74, 108, 247, 0.4);
+    }
+
+    .login-btn:active {
+        transform: translateY(0);
+    }
+
+    .divider::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: #eee;
+    }
+
+    .divider span {
+        background: white;
+        padding: 0 15px;
+        position: relative;
+    }
+
+    .register-link {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .register-link p {
+        color: #666;
+        margin-bottom: 10px;
+    }
+
+    .register-btn {
+        display: inline-block;
+        padding: 12px;
+        width:100%;
+        background: #f0f4ff;
+        color: #4a6cf7;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        border: 2px solid #4a6cf7;
+        transition: all 0.3s;
+    }
+
+    .register-btn:hover {
+        background: #4a6cf7;
+        color: white;
+    }
+
+    /* Toast通知样式 - 增大尺寸 */
+    .toast {
+        position: fixed;
+        top: 40px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-20px);
+        padding: 20px 40px;
+        background: rgba(0, 0, 0, 0.9);
+        color: white;
+        border-radius: 12px;
+        font-size: 18px;
+        z-index: 10000;
+        opacity: 0;
+        transition: opacity 0.3s, transform 0.3s;
+        max-width: 600px;
+        min-width: 300px;
+        text-align: center;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        font-weight: 600;
+        line-height: 1.5;
+    }
+
+    .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.success {
+        background: rgba(40, 167, 69, 0.95);
+    }
+
+    .toast.error {
+        background: rgba(220, 53, 69, 0.95);
+    }
+
+    .toast.info {
+        background: rgba(0, 123, 255, 0.95);
+    }
+
+    .forgot-password {
+        text-align: right;
+        margin-top: 10px;
+    }
+
+    .forgot-password a {
+        color: #4a6cf7;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .forgot-password a:hover {
+        text-decoration: underline;
+    }
+
+    .welcome{
+    position:fixed;
+    top:0;
+    left:50%;
+    transform:translatex(-50%);
+    z-index:9999;
+    padding:10px 0;
+    font-size:60px;
+    font-weight:bold;
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="welcome">欢 迎 使 用 个 人 打 卡 系 统</div>
+
+<div class="container">
+  <div class="login-card">
+    <div class="logo">
+      <h1>用户登录</h1>
+    </div>
+
+    <form id="loginForm">
+      <div class="input-group">
+        <label for="username">用户名</label>
+        <input type="text" id="username" name="username" placeholder="请输入用户名" required>
+      </div>
+
+      <div class="input-group">
+        <label for="password">密码</label>
+        <input type="password" id="password" name="password" placeholder="请输入密码" required>
+      </div>
+
+      <div class="forgot-password">
+        <a href="#" onclick="alert('请联系管理员重置密码')">忘记密码？</a>
+      </div>
+
+      <button type="submit" class="login-btn">登录</button>
+    </form>
+
+    <div class="register-link">
+      <a href="javascript:void(0);" onclick="redirectToRegister()" class="register-btn">注册新账号</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Toast通知函数
+  function showToast(message, type = 'info', duration = 3000) {
+      const existingToast = document.querySelector('.toast');
+      if (existingToast) {
+          existingToast.remove();
+      }
+
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+          toast.classList.add('show');
+      }, 10);
+
+      setTimeout(() => {
+          toast.classList.remove('show');
+          setTimeout(() => {
+              if (toast.parentNode) {
+                  toast.remove();
+              }
+          }, 300);
+      }, duration);
+  }
+
+  // 跳转到注册页面
+  function redirectToRegister() {
+      showToast('正在跳转到注册页面...', 'info', 1500);
+      setTimeout(() => {
+          // 这里假设你的注册页面叫 index.html
+          // 如果注册页面在另一个文件夹，需要修改路径
+          window.location.href = 'register.html';
+      }, 1500);
+  }
+
+  // 登录表单提交处理
+  document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      if (!username || !password) {
+          showToast('请输入用户名和密码', 'error');
+          return;
+      }
+
+      // 显示登录中提示
+      showToast('正在登录...', 'info');
+
+      // 这里调用后端登录接口
+      const formData = new FormData();
+      formData.append('username', username);
+      formData.append('password', password);
+
+      fetch('http://localhost:8080/api/login', {
+          method: 'POST',
+          body: formData
+      })
+      .then(response => response.text())
+      .then(text => {
+          try {
+              const data = JSON.parse(text);
+              if (data.code === 200) {
+                  showToast('登录成功！正在跳转...', 'success');
+                  // 保存token或用户信息
+                  localStorage.setItem('token', data.data || '登录成功');
+                  localStorage.setItem('user', JSON.stringify({ username: username }));
+
+                  // 跳转到主页面（比如dashboard.html）
+                  setTimeout(() => {
+                      window.location.href = 'homepage.html'; // 你需要创建这个页面
+                  }, 1500);
+              } else {
+                  showToast(data.message || '登录失败', 'error');
+              }
+          } catch (e) {
+              // 如果不是JSON，检查文本内容
+              if (text.includes('成功') || text.includes('登录成功')) {
+                  showToast('登录成功！正在跳转...', 'success');
+                  localStorage.setItem('user', JSON.stringify({ username: username }));
+
+                  setTimeout(() => {
+                      window.location.href = 'homepage.html';
+                  }, 1500);
+              } else {
+                  showToast(text || '登录失败', 'error');
+              }
+          }
+      })
+      .catch(error => {
+          console.error('登录错误:', error);
+          showToast('登录失败：网络错误', 'error');
+      });
+  });
+
+  // 回车键登录
+  document.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+          const form = document.getElementById('loginForm');
+          if (form) {
+              const submitButton = form.querySelector('button[type="submit"]');
+              if (submitButton) {
+                  submitButton.click();
+              }
+          }
+      }
+  });
+
+</script>
+</body>
+</html>
