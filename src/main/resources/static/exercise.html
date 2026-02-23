@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>锻炼打卡</title>
+    <style>
+        body {
+            background-color: #e8f4f8;
+            font-family: Arial, sans-serif;
+        }
+        .daka {
+            margin-top: 50px;
+            border-radius: 150px;
+            width: 300px;
+            height: 300px;
+            background-color: rgb(35, 141, 86);  /* 不同的颜色 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 100px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 auto;
+            margin-top: 50px;
+        }
+        .daka:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .count-container {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-top: 40px;
+        }
+        .count-item {
+            text-align: center;
+            background-color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            min-width: 200px;
+        }
+        .count-value {
+            font-size: 45px;
+            color: #333;
+            font-weight: bold;
+        }
+        .count-label {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .badge{
+            margin-top:30px;
+            text-align:center;
+            font-size:30px;
+            font-weight:bold;
+        }
+    </style>
+</head>
+<body>
+<div class="daka" onclick="addDay()">锻炼</div>
+
+<div class="count-container">
+    <div class="count-item">
+        <div class="count-label">累计锻炼打卡</div>
+        <div class="count-value" id="totalDays">0</div>
+    </div>
+    <div class="count-item">
+        <div class="count-label">连续锻炼天数</div>
+        <div class="count-value" id="streakDays">0</div>
+    </div>
+</div>
+<div class="badge" id="badge">lv:入门战士</div>
+
+<script>
+    // 为锻炼页面设置唯一的标识符
+    const PAGE_ID = 'exercise';  // 注意：这里是不同的标识符！
+
+    // 初始化数据 - 使用唯一的键名
+    let totalCount = localStorage.getItem(`${PAGE_ID}_totalCount`) || 0;
+    let lastDate = localStorage.getItem(`${PAGE_ID}_lastDate`) || '';
+    let streakDays = localStorage.getItem(`${PAGE_ID}_streakDays`) || 0;
+
+    // 页面加载时显示数据
+    document.getElementById('totalDays').textContent = totalCount;
+    document.getElementById('streakDays').textContent = streakDays;
+
+    function updataBadge(){
+        const badgeElement=document.getElementById('badge');
+        const streak=parseInt(streakDays);
+        if(streak<7){
+            badgeElement.textContent="lv:入门战士";
+        }
+        else if(streak<30){
+            badgeElement.textContenet="lv:坚持达人";
+        }
+        else{
+            badgeElement.textContent="lv:习惯王者";
+        }
+    }
+    // 检查连续打卡
+    function checkStreak() {
+        const today = new Date().toDateString();
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayStr = yesterday.toDateString();
+
+        if (!lastDate) {
+            // 第一次打卡
+            streakDays = 1;
+        } else if (lastDate === today) {
+            // 今天已经打过卡
+            return streakDays;
+        } else if (lastDate === yesterdayStr) {
+            // 昨天打过卡，连续打卡
+            streakDays = parseInt(streakDays) + 1;
+        } else {
+            // 中断连续打卡
+            streakDays = 1;
+        }
+
+        return streakDays;
+    }
+
+    function addDay() {
+        const today = new Date();
+        const todayStr = today.toDateString();
+
+        // 检查并更新连续打卡天数
+        streakDays = checkStreak();
+
+        // 更新累计打卡天数
+        if (lastDate !== todayStr) {
+            totalCount = parseInt(totalCount) + 1;
+        }
+
+        // 更新最后打卡日期
+        lastDate = todayStr;
+
+        // 保存到本地存储 - 使用唯一的键名
+        localStorage.setItem(`${PAGE_ID}_totalCount`, totalCount);
+        localStorage.setItem(`${PAGE_ID}_streakDays`, streakDays);
+        localStorage.setItem(`${PAGE_ID}_lastDate`, lastDate);
+
+        // 更新页面显示
+        document.getElementById('totalDays').textContent = totalCount;
+        document.getElementById('streakDays').textContent = streakDays;
+
+        // 显示成功消息
+        let message = `锻炼打卡成功！\n`;
+        message += `累计锻炼：${totalCount} 天\n`;
+        message += `连续锻炼：${streakDays} 天`;
+
+        alert(message);
+    }
+
+    // 页面加载时自动检查连续打卡状态
+    window.onload = function() {
+        const today = new Date().toDateString();
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayStr = yesterday.toDateString();
+
+        // 如果是新的一天，并且昨天没有打卡，重置连续打卡
+        if (lastDate && lastDate !== today && lastDate !== yesterdayStr && lastDate !== today) {
+            // 超过一天没有打卡，重置连续天数
+            streakDays = 0;
+            localStorage.setItem(`${PAGE_ID}_streakDays`, streakDays);
+            document.getElementById('streakDays').textContent = streakDays;
+        }
+        updateBadge();
+    };
+</script>
+</body>
+</html>
