@@ -199,7 +199,7 @@ public class AuthController {
     public Map<String, Object> checkEmail(@RequestParam String email) {
         Map<String, Object> response = new HashMap<>();
 
-        boolean exists = userService.isEmailRegistered(email);
+        boolean exists = userService.isEmailRegistered(email);00
         response.put("code", 200);
         response.put("message", exists ? "邮箱已注册" : "邮箱可用");
         response.put("data", exists);
